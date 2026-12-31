@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080808">
+<title>A Little New Year Surprise for Laboni</title>
+<style>
+  :root { --gold:#e8c477; --gold2:#fff0bd; --ink:#080808; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; min-height:100%; }
+  body {
+    color:#f8f3e8; background:
+      radial-gradient(ellipse at 50% 15%, rgba(131,91,31,.22), transparent 45%),
+      radial-gradient(ellipse at 80% 90%, rgba(119,79,25,.12), transparent 38%), var(--ink);
+    font-family: Georgia, "Times New Roman", serif; overflow-x:hidden;
+  }
+  canvas { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:0; }
+  .wrap { position:relative; z-index:1; min-height:100svh; display:grid; place-items:center; padding:28px 18px; }
+  .panel { width:min(680px,100%); text-align:center; padding:clamp(28px,6vw,58px) 22px; border:1px solid rgba(232,196,119,.38); background:rgba(13,12,10,.76); box-shadow:0 0 55px rgba(191,143,54,.10), inset 0 0 35px rgba(232,196,119,.035); position:relative; }
+  .panel:before,.panel:after { content:"✦"; position:absolute; color:var(--gold); font-size:18px; opacity:.8; }
+  .panel:before { top:13px; left:16px; } .panel:after { bottom:13px; right:16px; }
+  .eyebrow { color:var(--gold); letter-spacing:.32em; text-transform:uppercase; font:11px/1.5 Arial,sans-serif; }
+  h1 { font-weight:normal; font-size:clamp(40px,10vw,76px); line-height:1.04; margin:18px 0 12px; color:var(--gold2); text-shadow:0 0 24px rgba(232,196,119,.22); }
+  .year { font-size:clamp(54px,13vw,100px); letter-spacing:.08em; color:transparent; -webkit-text-stroke:1px var(--gold); margin:8px 0 24px; }
+  .intro { color:#c8c0b1; font:15px/1.8 Arial,sans-serif; max-width:460px; margin:0 auto 28px; }
+  button { border:1px solid var(--gold); background:linear-gradient(135deg,#f4d994,#b98738); color:#17120a; padding:14px 25px; letter-spacing:.12em; text-transform:uppercase; font:12px Arial,sans-serif; cursor:pointer; transition:.25s; }
+  button:hover { transform:translateY(-2px); box-shadow:0 8px 26px #c99b4b44; }
+  #surprise { display:none; opacity:0; transform:translateY(14px); transition:opacity .9s ease, transform .9s ease; margin:30px auto 0; max-width:520px; }
+  #surprise.show { display:block; opacity:1; transform:translateY(0); }
+  .rule { width:70px; height:1px; background:var(--gold); margin:23px auto; opacity:.7; }
+  .message { font:15px/1.95 Arial,sans-serif; color:#e5dfd2; }
+  .quote { color:var(--gold2); font-size:clamp(19px,4vw,25px); line-height:1.55; font-style:italic; margin:24px 0; }
+  .sign { color:var(--gold); font:12px/1.7 Arial,sans-serif; letter-spacing:.12em; margin-top:24px; }
+  .tiny { color:#766d5e; font:10px Arial,sans-serif; letter-spacing:.18em; margin-top:34px; text-transform:uppercase; }
+  @media (prefers-reduced-motion: reduce) { *,*:before,*:after { animation:none!important; transition:none!important; } }
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<main class="wrap">
+  <section class="panel">
+    <div class="eyebrow">A little surprise, just for you</div>
+    <h1>Hey, Laboni.</h1>
+    <div class="year">2027</div>
+    <p class="intro">Before the year gets busy with a thousand things,<br>here's a small wish from someone who’s lucky to know you.</p>
+    <button id="open" type="button">Open your surprise ✦</button>
+    <div id="surprise" aria-live="polite">
+      <div class="rule"></div>
+      <div class="eyebrow">Happy New Year</div>
+      <h1 style="font-size:clamp(34px,8vw,56px)">Here's to you!</h1>
+      <p class="message">
+        নতুন বছরটা তোর জীবনে অনেক হাসি, শান্তি আর সুন্দর মুহূর্ত নিয়ে আসুক।<br>
+        তোর স্বপ্নগুলো এক এক করে সত্যি হোক, আর কঠিন দিনগুলোতেও নিজের ওপর বিশ্বাস হারাস না।<br><br>
+        বছর বদলাবে, সময় বদলাবে—কিন্তু আমাদের বন্ধুত্বের পাগলামি আর ভালো স্মৃতিগুলো যেন একই রকম থাকে।
+      </p>
+      <div class="quote">“May this year give you a hundred reasons to smile, and the courage to chase every dream.”</div>
+      <div class="rule"></div>
+      <p class="message">সবসময় ভালো থাকিস, নিজের মতো করে উজ্জ্বল থাকিস। নতুন বছরের প্রতিটা দিন তোর জন্য সুন্দর হোক। ❤️</p>
+      <div class="sign">WITH BEST WISHES · FROM YOUR FRIEND</div>
+    </div>
+    <div class="tiny">A new chapter begins · 01 / 01 / 2027</div>
+  </section>
+</main>
+<script>
+const canvas=document.getElementById('sky'),ctx=canvas.getContext('2d');
+let w,h,particles=[];
+function resize(){w=canvas.width=innerWidth*devicePixelRatio;h=canvas.height=innerHeight*devicePixelRatio;canvas.style.width=innerWidth+'px';canvas.style.height=innerHeight+'px';ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);}
+resize(); addEventListener('resize',resize);
+function burst(x,y){
+  for(let i=0;i<65;i++){const a=Math.random()*Math.PI*2,s=1+Math.random()*3.5;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:55+Math.random()*35,max:90,r:1+Math.random()*1.7});}
+}
+function frame(){
+  ctx.clearRect(0,0,innerWidth,innerHeight);
+  particles=particles.filter(p=>p.life>0);
+  for(const p of particles){p.x+=p.vx;p.y+=p.vy;p.vy+=.018;p.vx*=.99;p.life--;ctx.globalAlpha=Math.max(0,p.life/p.max);ctx.fillStyle='#e8c477';ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();}
+  ctx.globalAlpha=1;requestAnimationFrame(frame);
+} frame();
+setInterval(()=>burst(Math.random()*innerWidth,Math.random()*innerHeight*.55),1700);
+document.getElementById('open').addEventListener('click',()=>{
+  const s=document.getElementById('surprise');s.style.display='block';
+  requestAnimationFrame(()=>s.classList.add('show'));
+  document.getElementById('open').textContent='Surprise opened ✦';
+  document.getElementById('open').disabled=true;
+  for(let i=0;i<5;i++)setTimeout(()=>burst(innerWidth*(.2+Math.random()*.6),innerHeight*(.2+Math.random()*.4)),i*220);
+});
+</script>
+</body>
+</html>
